@@ -460,6 +460,15 @@ later.
         <strong>gateway.restart</strong> script files in the home directory
         (e.g. when the Gateway is managed by systemd). Not available on WIN32.</td>
     </tr>
+    <tr>
+      <td>-check_client_ip</td>
+      <td>Compare the hosts in the HAG definitions of the access security file
+        with the IP address of the client, not with the host name that the
+        client sends. See <a href="#AccessSecurity">Access Security</a>.
+        Available only when the Gateway is built with a PCAS whose casdef.h
+        defines CAS_HAS_CHECK_CLIENT_IP. Without it the Gateway reports a bad
+        option and does not start.</td>
+    </tr>
   </tbody>
 </table>
 <br>
@@ -643,6 +652,16 @@ In this case user names must be entered with both versions. There is a sample
 file, gateway.access, in the source distribution and reproduced <a
 href="GATEWAY.access">here</a> to get you started. The version in the
 distribution may be more recent.</p>
+
+<p>By default the hosts in a HAG definition are compared with the host name
+that the client sends, and a client can send any name. With the
+<strong>-check_client_ip</strong> <a href="#Starting">command-line
+option</a> they are compared with the IP address from which the client is
+connected. A HAG can then hold IP addresses, host names, or both. The host
+names are resolved when the file is read: a name that cannot be resolved
+matches no client, and a changed address is used only after the file is read
+again. The option also changes the <a href="#PutLogging">put log</a>: it then
+shows the IP address of the client in place of the host name.</p>
 
 <p>The pvlist file is specific to the Gateway. Its function is to specify
 what process variable name patterns are allowed or denied and to optionally

@@ -4,6 +4,13 @@ CA Gateway Release Notes
 ## 2.2.1 (not released yet)
 [View diff](https://github.com/epics-extensions/ca-gateway/compare/R2-2-0-0...master)
 
+### New features
+
+* Add `-check_client_ip` option to compare the hosts in the access security
+  file with the IP address of the client instead of the host name that the
+  client sends. The option exists only when PCAS declares
+  `CAS_HAS_CHECK_CLIENT_IP` in `casdef.h`.
+
 ## 2.2.0 (3 Dec 2026)
 [View diff](https://github.com/epics-extensions/ca-gateway/compare/R2-1-3-0...R2-2-0-0)
 

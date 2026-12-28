@@ -62,6 +62,9 @@
 #include <errSymTbl.h>
 #include "gateResources.h"
 #include "gateServer.h"
+#ifdef CAS_HAS_CHECK_CLIENT_IP
+#include <asLib.h>
+#endif
 
 // Function Prototypes
 static int startEverything(char *prefix);
@@ -120,6 +123,8 @@ void operator delete(void* x)
 //	-cport port_number = CA client library port
 //	-sport port_number = CAS port number
 //	-ro = read only server, no puts allowed
+//	-check_client_ip = compare the hosts of the access security file with the
+//		IP address of the client, not with the host name that it sends
 //	-? = display usage
 //
 //	GATEWAY_HOME = environment variable pointing to the home of the gateway
@@ -179,6 +184,9 @@ void operator delete(void* x)
   #define PARM_CAPUTLOGJSON   29
 #endif
 #define PARM_NO_SCRIPTS       30
+#ifdef CAS_HAS_CHECK_CLIENT_IP
+  #define PARM_CHECK_CLIENT_IP 31
+#endif
 
 #define HOME_DIR_SIZE    300
 
@@ -248,6 +256,9 @@ static PARM_STUFF ptable[] = {
 	{ "-no_cache",            9, PARM_CACHE,       "(no caching)" },
 	{ "-archive",             8, PARM_ARCHIVE,     "archive monitor" },
     { "-no_scripts",         11, PARM_NO_SCRIPTS,  "(no killer/restart files)" },
+#ifdef CAS_HAS_CHECK_CLIENT_IP
+    { "-check_client_ip",    16, PARM_CHECK_CLIENT_IP, "(access security by client IP)" },
+#endif
     { "-help",                5, PARM_HELP,        NULL },
     { NULL,                  -1, -1,               NULL }
 };
@@ -610,6 +621,10 @@ static int startEverything(char *prefix)
 	printEnv(stdout,"EPICS_CAS_IGNORE_ADDR_LIST");
 	printEnv(stdout,"EPICS_CAS_AUTO_BEACON_ADDR_LIST");
 	printEnv(stdout,"EPICS_CAS_BEACON_ADDR_LIST");
+#ifdef CAS_HAS_CHECK_CLIENT_IP
+	printf("Access security checks the client %s\n",
+	  asCheckClientIP?"IP address":"host name");
+#endif
 
 	// Get user name
 	char userName[21];
@@ -797,6 +812,12 @@ int main(int argc, char** argv)
 					make_scripts=false;
 					not_done=0;
 					break;
+#ifdef CAS_HAS_CHECK_CLIENT_IP
+				case PARM_CHECK_CLIENT_IP:
+					asCheckClientIP=1;
+					not_done=0;
+					break;
+#endif
 				case PARM_RO:
 					read_only=1;
 					not_done=0;
@@ -1524,6 +1545,12 @@ static void print_instructions(void)
 
 	pr(stderr,"-no_scripts: Do not create the gateway.killer and gateway.restart\n");
 	pr(stderr," script files in the home directory (e.g. when managed by systemd).\n");
+
+#ifdef CAS_HAS_CHECK_CLIENT_IP
+	pr(stderr,"-check_client_ip: Compare the hosts of the access security file with\n");
+	pr(stderr," the IP address of the client, not with the host name that it sends.\n");
+	pr(stderr," Host names in the file are resolved when the file is read.\n");
+#endif
 
 }
 
